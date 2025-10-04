@@ -91,12 +91,6 @@ Navigate to the API routes in `src/app/api/` and implement the following endpoin
 - `PATCH /api/users/[userId]` - Update user profile
 - `GET /api/users/genres` - Get available music genres
 
-#### 3. **Follow System** (Optional - Bonus)
-
-- `POST /api/users/[userId]/follow` - Follow/unfollow a user
-- `GET /api/users/[userId]/follow/status` - Get follow status
-- `GET /api/users/[userId]/follow/count-quota` - Get follow counts
-
 Each endpoint has a `TODO` comment indicating what needs to be implemented.
 
 ## 📂 Project Structure
@@ -222,7 +216,6 @@ We'll be looking at:
    - TypeScript types usage
    - Input validation with Zod
    - Query optimization
-   - Additional features (follow system, etc.)
 
 ## ❓ Questions?
 
@@ -230,7 +223,7 @@ If you encounter any issues or have questions:
 1. Check the existing code for patterns and examples
 2. Review the mock data structure in `src/lib/mockData.ts`
 3. Look at database models in `src/lib/db/models/`
-4. Reach out to your contact person
+4. Reach out atabay@noises.me
 
 ## 🚀 Submission
 
