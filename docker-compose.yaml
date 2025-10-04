@@ -1,0 +1,76 @@
+services:
+ mongo:
+  container_name: exibeat-mongo
+  image: mongo
+  restart: unless-stopped
+  ports:
+   - '27017:27017'
+  environment:
+   MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+   MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+  volumes:
+   - mongo-data:/data/db
+
+ redis:
+  container_name: exibeat-redis
+  image: redis:alpine
+  restart: always
+  command: >
+   redis-server
+   --save 20 1
+   --loglevel warning
+   --requirepass ${REDIS_PASSWORD}
+  ports:
+   - '6379:6379'
+  volumes:
+   - redis-data:/data
+
+ server:
+  container_name: exibeat-server
+  build: 
+   context: .
+   args:
+    # Pass NEXT_PUBLIC_* vars as build arguments (needed for Next.js build)
+    - NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
+    - NEXT_PUBLIC_BUCKET_ENDPOINT=${NEXT_PUBLIC_BUCKET_ENDPOINT}
+    - NEXT_PUBLIC_ACR_HOST=${NEXT_PUBLIC_ACR_HOST}
+    - NEXT_PUBLIC_ACR_ACCESS_KEY=${NEXT_PUBLIC_ACR_ACCESS_KEY}
+    - NEXT_PUBLIC_ACR_SECRET_ACCESS_KEY=${NEXT_PUBLIC_ACR_SECRET_ACCESS_KEY}
+    - NEXT_PUBLIC_ACR_REGION=${NEXT_PUBLIC_ACR_REGION}
+    - NEXT_PUBLIC_AMPLITUDE_API_KEY=${NEXT_PUBLIC_AMPLITUDE_API_KEY}
+    - NEXT_PUBLIC_AMPLITUDE_SECRET_KEY=${NEXT_PUBLIC_AMPLITUDE_SECRET_KEY}
+  restart: unless-stopped
+  depends_on:
+   - mongo
+   - redis
+  ports:
+   - '3000:3000'
+  environment:
+   # Runtime environment variables
+   MONGODB_URI: mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@localhost:27017
+   MONGO_DB_NAME: ${MONGO_DB_NAME}
+   MONGO_USERNAME: ${MONGO_USERNAME}
+   MONGO_PASSWORD: ${MONGO_PASSWORD}
+
+   REDIS_HOST: redis
+   REDIS_DB_PORT: 6379
+   REDIS_USERNAME: ${REDIS_USERNAME}
+   REDIS_PASSWORD: ${REDIS_PASSWORD}
+   
+   # NEXT_PUBLIC_* vars also needed at runtime (though already baked into build)
+   NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL}
+   NEXT_PUBLIC_BUCKET_ENDPOINT: ${NEXT_PUBLIC_BUCKET_ENDPOINT}
+   NEXT_PUBLIC_ACR_HOST: ${NEXT_PUBLIC_ACR_HOST}
+   NEXT_PUBLIC_ACR_ACCESS_KEY: ${NEXT_PUBLIC_ACR_ACCESS_KEY}
+   NEXT_PUBLIC_ACR_SECRET_ACCESS_KEY: ${NEXT_PUBLIC_ACR_SECRET_ACCESS_KEY}
+   NEXT_PUBLIC_ACR_REGION: ${NEXT_PUBLIC_ACR_REGION}
+   NEXT_PUBLIC_AMPLITUDE_API_KEY: ${NEXT_PUBLIC_AMPLITUDE_API_KEY}
+   NEXT_PUBLIC_AMPLITUDE_SECRET_KEY: ${NEXT_PUBLIC_AMPLITUDE_SECRET_KEY}
+  volumes:
+   - app-data:/app
+  command: yarn start
+
+volumes:
+ mongo-data:
+ redis-data:
+ app-data:

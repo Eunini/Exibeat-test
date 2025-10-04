@@ -1,0 +1,8 @@
+export * as KrisBaha from './Kris Baha.jpg'
+export * as Lokier from './Lokier.png'
+export * as MiaKoden from './Mia Koden.jpg'
+export * as NVST from './NVST.png'
+export * as Premis from './Premis.png'
+export * as DJSPIT from './DJ SPIT.jpg'
+export * as ReneWise from './Rene Wise.png'
+export * as VNTM from './VNTM.jpg'
